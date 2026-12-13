@@ -358,9 +358,11 @@ the FP model — stop hunting for arm-specific or porting bugs.
 
 `reproduction/` holds the scenario driver, results collector, and analysis scripts that
 reproduce the Africa-wide marginal-effect tables from the paper across the alternating
-lattice cells with the CROPGRIDS cassava mask applied. The qualitative findings reproduce
-well — A. lopezi > A. diversicornis, T. aripo > A. manihoti, CM biocontrol recovery ~95% —
-and CM marginal damage matches within ~8% (−1176 g vs paper −1085 g). Getting there required
+lattice cells with the CROPGRIDS cassava mask applied. The qualitative rankings reproduce
+well (A. lopezi > A. diversicornis, T. aripo > A. manihoti), CM marginal damage (−1101 ± 65 g
+vs paper −1085 g) and Ad⁺ (+206 ± 23 g vs paper +233 g) fall within 95% CIs, and mean
+biocontrol recovery is 81.0% ± 7.0% for CM and 63.7% ± 2.3% for CGM (paper ~95%; see
+`reproduction/REPORT.md`). Getting there required
 five preprocessing/configuration corrections, all of which are reusable cautions for other
 CASAS reproductions.
 
@@ -393,21 +395,14 @@ CASAS reproductions.
    (`StatSum.R` first-year exclusion, `SubtractOutput.pl`, `lineSelect.pl`) is the
    authoritative reference for hidden filtering not documented in the paper.
 
-**Residual fungal-pathway difference — legacy/paper version drift, not a port bug.** After
-the above, one robust biology-side residual remains: the endemic fungal-pathogen (P) effect
-is ~0.45× the paper's. It is the `0.45` cap in `mb.pas:602`:
-
-```pascal
-Cmbrmort := 0.45*(1.0 - EXP(-0.025*precip));  {-0.025 new fit 5-29-2024 APG}
-```
-
-The green-mite form (`gmite.pas:224`, `exp(-0.025*rain)`) lacks the cap. A paired diagnostic
-(cap `0.45`→`1.00`, identical cells, fungus-off baseline as anchor) ~4×'d the fungal rescue,
-confirming the cap as the dominant cause. The discrepancy is **legacy-source drift** — the
-dated `5-29-2024 APG` re-fit post-dates or was absent from the paper's runs. **Pattern:** a
-faithful port can still diverge from a paper because the legacy source drifted past the
-paper's run version; look for dated `{... APG}` "new fit" comments as candidate drift points,
-and confirm with a paired diagnostic binary that toggles one constant on identical cells.
+**Note on the `0.45` fungal-mortality cap (updated per `reproduction/REPORT.md`).** The
+`0.45` cap in `mb.pas:602` (`Cmbrmort := 0.45*(1.0 - EXP(-0.025*precip)); {-0.025 new fit 5-29-2024 APG}`)
+was later verified against the official Zenodo paper source (`pascal-pbdm-cassava` v1.0.1,
+Zenodo 17559583) to be **present in the published paper code itself** (byte-identical `.pas`
+units and `spatial.dcu`). Uncapping `0.45` → `1.00` therefore moves *away* from the paper;
+the remaining Al⁺/P⁺ partitioning shift and lower CGM recovery trace instead to the analysis
+belt/cell-inclusion definition and un-shipped per-cell inputs/parameters (see
+`reproduction/REPORT.md`).
 
 > Cleanup note: an earlier hypothesis attributing the A. lopezi over-effectiveness to a
 > `para.pas` `mbn[6]` `1.000`→`0.514` parameter change was a dead end and was reverted. It
@@ -420,8 +415,7 @@ and confirm with a paired diagnostic binary that toggles one constant on identic
 
 ## 9. Open items
 
-- Numeric reproduction tuning is limited by belt/cell-inclusion definition (point 5) and the
-  fungal-cap version drift; the qualitative and within-~8% quantitative match is the current
-  state.
+- Numeric reproduction tuning is limited by belt/cell-inclusion definition (point 5) and
+  un-shipped per-cell inputs/parameters (see `reproduction/REPORT.md`).
 - Scattered-planting (`distribution=2`) is fully decoded but exercised only by dead code in
   the real run; keep it in sync if a scattered-layout CASAS model is ported.

@@ -54,12 +54,15 @@ Output differs slightly by floating-point execution model, **not** by logic:
 ## Paper reproduction status
 
 The `reproduction/` framework reproduces the paper's Africa-wide marginal-effect
-analyses. **Qualitative results reproduce** (A. lopezi > A. diversicornis;
-T. aripo > A. manihoti; cassava mealybug biocontrol recovery ≈95%), and CM marginal
-damage matches within ~8%. Remaining quantitative gaps are attributable to the cassava
-"belt" cell-selection definition and to legacy-source version drift (a dated 2024
-re-fit of the endemic fungal-pathogen mortality cap that post-dates the paper's runs),
-**not** to the port itself. See `PORTING_NOTES.md` for details.
+analyses. **Qualitative rankings reproduce** (A. lopezi > A. diversicornis;
+T. aripo > A. manihoti), CM damage (−1101 ± 65 g vs paper −1085 g) and Ad⁺ (+206 ± 23 g
+vs paper +233 g) fall within stochastic CIs, while mean biocontrol recovery is
+81.0% ± 7.0% for CM and 63.7% ± 2.3% for CGM (paper ~95%). As established in
+`reproduction/REPORT.md`, the `0.45` fungal-mortality cap is already present in the
+published Zenodo paper code (uncapping moves away from the paper), so remaining
+quantitative gaps trace to the analysis belt/cell-selection definition and un-shipped
+per-cell inputs/parameters rather than the FPC port. See `reproduction/REPORT.md` and
+`PORTING_NOTES.md` for details.
 
 ## Quick start
 
